@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Aw.Gxx</string>
+    <string name="accessibility_service_description">يساعد مساعد Aw.Gxx في فحص وإعداد تطبيقات microG و GBox ومنح الأذونات المطلوبة وتسهيل إنشاء اختصار متجر قوقل على أجهزة هواوي بنظام EMUI. لا يرفع محتوى الشاشة ولا يقرأ صفحات تسجيل الدخول أو كلمات المرور.</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Aw.Gxx",
+  "description": "دليل ومساعد إعداد خدمات المايكرو جي ومتجر قوقل لأجهزة هواوي بنظام EMUI",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

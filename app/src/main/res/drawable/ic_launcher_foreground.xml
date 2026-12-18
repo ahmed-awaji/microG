@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer geometric compass/shield arc in cyan -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M54,22C36.33,22 22,36.33 22,54C22,71.67 36.33,86 54,86C61.82,86 68.98,83.19 74.54,78.52L67.47,71.45C63.76,74.31 59.09,76 54,76C41.85,76 32,66.15 32,54C32,41.85 41.85,32 54,32C66.15,32 76,41.85 76,54C76,56.92 75.43,59.7 74.39,62.25L82.22,68.84C84.64,64.44 86,59.38 86,54C86,36.33 71.67,22 54,22Z" />
+    <!-- Inner white geometric M-guide arrow / shield core -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,38L40,66L47.5,66L54,53L60.5,66L68,66L54,38Z" />
+    <!-- Center verification dot -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M54,64m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+</vector>
