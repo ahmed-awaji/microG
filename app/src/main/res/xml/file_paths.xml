@@ -3,4 +3,10 @@
     <cache-path
         name="shared_apks"
         path="shared_apks/" />
+    <cache-path
+        name="shared_qr"
+        path="shared_qr/" />
+    <cache-path
+        name="shared_extension"
+        path="shared_extension/" />
 </paths>

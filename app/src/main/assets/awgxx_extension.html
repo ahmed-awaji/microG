@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B63F6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Aw.Gxx — Huawei EMUI Extension</title>
+<style>
+  :root {
+    --bg: #F3F6FB;
+    --surface: #FFFFFF;
+    --text: #0A1B2E;
+    --muted: #526277;
+    --border: #DCE4F0;
+    --primary: #0B63F6;
+    --primary-soft: #E8F1FF;
+    --emerald: #0B8F5A;
+    --emerald-soft: #E5F6EE;
+    --warn-bg: #FFF7E8;
+    --warn-border: #F2D299;
+    --warn-text: #7A4B00;
+  }
+  [data-theme="dark"] {
+    --bg: #0B1220;
+    --surface: #131E32;
+    --text: #EFF4FB;
+    --muted: #9FB0C7;
+    --border: #25344E;
+    --primary: #4E91FF;
+    --primary-soft: #172B4D;
+    --emerald: #34D399;
+    --emerald-soft: #0F2E24;
+    --warn-bg: #2A2010;
+    --warn-border: #5E4518;
+    --warn-text: #FFD58A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px 14px 36px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: -0.2px;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .tools {
+    display: flex;
+    gap: 6px;
+  }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .notice {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-text);
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+  .apk-card {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .apk-card[hidden] { display: none; }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 16px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 380px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .action {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-decoration: none;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 12px;
+    min-height: 54px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .action.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+    text-align: center;
+    border-radius: 999px;
+  }
+  .action small {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .action.primary small { color: rgba(255,255,255,0.85); }
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .bar {
+    height: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--emerald);
+    transition: width 0.2s ease;
+  }
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    min-height: 48px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .check-item.done {
+    background: var(--emerald-soft);
+    border-color: var(--emerald);
+  }
+  .check-item input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--emerald);
+    flex-shrink: 0;
+  }
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="topbar">
+      <div class="brand">
+        <span class="badge" id="badge-text">إكستنشن صفحة موبايل</span>
+        <h1>Aw.Gxx</h1>
+        <p id="subtitle-text">لوحة إعداد وتشغيل سريع لأجهزة هواوي EMUI</p>
+      </div>
+      <div class="tools">
+        <button class="pill-btn" id="theme-btn" type="button" aria-label="Theme">☾</button>
+        <button class="pill-btn" id="lang-btn" type="button">EN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="notice" id="sandbox-notice">
+    متصفحات الموبايل تمنع صفحات الويب من تعديل إعدادات النظام تلقائياً أو قراءة التطبيقات المثبتة. استخدم هذه الصفحة لإضافة اختصار سريع على الشاشة الرئيسية وفتح أدوات الإعداد داخل تطبيق Aw.Gxx أو متجر هواوي AppGallery مباشرةً.
+  </div>
+
+  <div class="card apk-card" id="apk-card" {{APK_CARD_HIDDEN}}>
+    <h2 id="apk-title">تنزيل تطبيق Aw.Gxx (APK)</h2>
+    <p id="apk-desc" style="margin:0 0 12px;font-size:13px;color:var(--muted);">
+      اضغط لتنزيل ملف التطبيق وتفعيله على جهاز هواوي للتحكم الكامل ومساعد الإعداد التلقائي.
+    </p>
+    <a class="action primary" id="apk-download-btn" href="{{APK_DOWNLOAD_URL}}" rel="noopener noreferrer">
+      <span id="apk-btn-text">تنزيل Aw.Gxx APK</span>
+    </a>
+  </div>
+
+  <div class="card">
+    <h2 id="controls-title">أزرار التحكم والفتح السريع</h2>
+    <div class="grid">
+      <a class="action" href="awgxx://quick?tab=check">
+        <span id="btn-check">الفحص والجاهزية</span>
+        <small>awgxx://check</small>
+      </a>
+      <a class="action" href="awgxx://quick?tab=steps">
+        <span id="btn-steps">خطوات الإعداد</span>
+        <small>awgxx://steps</small>
+      </a>
+      <a class="action" href="awgxx://quick?tab=apps">
+        <span id="btn-apps">إدارة التطبيقات</span>
+        <small>awgxx://apps</small>
+      </a>
+      <a class="action" href="awgxx://quick?tab=device">
+        <span id="btn-device">فحص الجهاز</span>
+        <small>awgxx://device</small>
+      </a>
+      <a class="action" href="hap://app/com.aistudio.masguide.hwemui/quick?tab=check">
+        <span id="btn-hap">تشغيل Huawei Quick</span>
+        <small>hap://app</small>
+      </a>
+      <a class="action" href="awgxx://quick?tab=developer">
+        <span id="btn-dev">صفحة المطور و QR</span>
+        <small>awgxx://quick</small>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="store-title">فتح حزم EMUI في AppGallery</h2>
+    <div class="grid">
+      <a class="action" href="appmarket://details?id=com.mgoogle.android.gms">
+        <span>microG Service</span>
+        <small id="sub-ag-1">متجر هواوي</small>
+      </a>
+      <a class="action" href="appmarket://details?id=com.mgoogle.android.gsf">
+        <span>microG Companion</span>
+        <small id="sub-ag-2">متجر هواوي</small>
+      </a>
+      <a class="action" href="appmarket://details?id=com.gbox.android">
+        <span>GBox</span>
+        <small id="sub-ag-3">متجر هواوي</small>
+      </a>
+      <a class="action" href="https://appgallery.huawei.com/" rel="noopener noreferrer">
+        <span>AppGallery</span>
+        <small id="sub-ag-4">فتح المتجر</small>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="progress-wrap">
+      <span id="checklist-title">قائمة جاهزية الإعداد (محلية)</span>
+      <span id="progress-label">0 / 5</span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="bar-fill"></div></div>
+    <div class="checklist" id="checklist"></div>
+    <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+      <button class="pill-btn" id="reset-btn" type="button">إعادة التعيين</button>
+    </div>
+  </div>
+
+  <div class="footer" id="footer-text">Aw.Gxx • المطور: أحمد عواجي</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "awgxx_ext_checklist_v1";
+  var LANG_KEY = "awgxx_ext_lang";
+  var THEME_KEY = "awgxx_ext_theme";
+
+  var copy = {
+    ar: {
+      dir: "rtl",
+      langBtn: "EN",
+      badge: "إكستنشن صفحة موبايل",
+      subtitle: "لوحة إعداد وتشغيل سريع لأجهزة هواوي EMUI",
+      notice: "متصفحات الموبايل تمنع صفحات الويب من تعديل إعدادات النظام تلقائياً أو قراءة التطبيقات المثبتة. استخدم هذه الصفحة لإضافة اختصار سريع على الشاشة الرئيسية وفتح أدوات الإعداد داخل تطبيق Aw.Gxx أو متجر هواوي AppGallery مباشرةً.",
+      apkTitle: "تنزيل تطبيق Aw.Gxx (APK)",
+      apkDesc: "اضغط لتنزيل ملف التطبيق وتفعيله على جهاز هواوي للتحكم الكامل ومساعد الإعداد التلقائي.",
+      apkBtn: "تنزيل Aw.Gxx APK",
+      controlsTitle: "أزرار التحكم والفتح السريع",
+      btnCheck: "الفحص والجاهزية",
+      btnSteps: "خطوات الإعداد",
+      btnApps: "إدارة التطبيقات",
+      btnDevice: "فحص الجهاز",
+      btnHap: "تشغيل Huawei Quick",
+      btnDev: "صفحة المطور و QR",
+      storeTitle: "فتح حزم EMUI في AppGallery",
+      subAg: "متجر هواوي",
+      subAgWeb: "فتح المتجر",
+      checklistTitle: "قائمة جاهزية الإعداد (محلية)",
+      resetBtn: "إعادة التعيين",
+      footer: "Aw.Gxx • المطور: أحمد عواجي",
+      items: [
+        "تثبيت microG Service (إصدار -hw) من AppGallery",
+        "تثبيت microG Companion ومنح جميع الصلاحيات",
+        "تثبيت GBox وإضافة اختصار متجر Google Play",
+        "تسجيل الدخول بحساب Google داخل GBox / microG",
+        "إيقاف تحسين البطارية لـ microG وتفعيل Aw.Gxx"
+      ]
+    },
+    en: {
+      dir: "ltr",
+      langBtn: "AR",
+      badge: "Mobile Page Extension",
+      subtitle: "Quick launcher & EMUI setup companion for Huawei",
+      notice: "Mobile browsers block web pages from changing Android system settings or scanning installed apps. Use this page as a home-screen shortcut to jump straight into Aw.Gxx controls and Huawei AppGallery.",
+      apkTitle: "Download Aw.Gxx (APK)",
+      apkDesc: "Tap to download the native APK for full device inspection and Accessibility setup assistance.",
+      apkBtn: "Download Aw.Gxx APK",
+      controlsTitle: "Quick Control & App Launchers",
+      btnCheck: "Readiness Check",
+      btnSteps: "Setup Steps",
+      btnApps: "Apps Manager",
+      btnDevice: "Device Diagnostics",
+      btnHap: "Open Huawei Quick",
+      btnDev: "Developer & QR",
+      storeTitle: "Open EMUI Packages in AppGallery",
+      subAg: "AppGallery",
+      subAgWeb: "Open Store",
+      checklistTitle: "EMUI Setup Checklist (Local)",
+      resetBtn: "Reset",
+      footer: "Aw.Gxx • Developer: Ahmed Awaji",
+      items: [
+        "Install microG Service (-hw) from AppGallery",
+        "Install microG Companion and grant permissions",
+        "Install GBox and pin Google Play shortcut",
+        "Sign in with your Google account in GBox / microG",
+        "Disable battery optimization for microG & Aw.Gxx"
+      ]
+    }
+  };
+
+  var lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "ar";
+  var theme = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+
+  function loadChecks() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveChecks(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  var checks = loadChecks();
+
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+
+  function renderChecklist() {
+    var list = document.getElementById("checklist");
+    if (!list) return;
+    while (list.firstChild) list.removeChild(list.firstChild);
+    var items = copy[lang].items;
+    var doneCount = 0;
+
+    items.forEach(function (label, idx) {
+      var isDone = Boolean(checks[idx]);
+      if (isDone) doneCount++;
+
+      var row = document.createElement("label");
+      row.className = isDone ? "check-item done" : "check-item";
+
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = isDone;
+      cb.addEventListener("change", function () {
+        checks[idx] = cb.checked;
+        saveChecks(checks);
+        renderChecklist();
+      });
+
+      var span = document.createElement("span");
+      span.textContent = label;
+
+      row.appendChild(cb);
+      row.appendChild(span);
+      list.appendChild(row);
+    });
+
+    setText("progress-label", doneCount + " / " + items.length);
+    var fill = document.getElementById("bar-fill");
+    if (fill) fill.style.width = Math.round((doneCount / items.length) * 100) + "%";
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", theme);
+    setText("theme-btn", theme === "dark" ? "☀" : "☾");
+  }
+
+  function applyLang() {
+    var c = copy[lang];
+    document.documentElement.setAttribute("lang", lang);
+    document.documentElement.setAttribute("dir", c.dir);
+    setText("lang-btn", c.langBtn);
+    setText("badge-text", c.badge);
+    setText("subtitle-text", c.subtitle);
+    setText("sandbox-notice", c.notice);
+    setText("apk-title", c.apkTitle);
+    setText("apk-desc", c.apkDesc);
+    setText("apk-btn-text", c.apkBtn);
+    setText("controls-title", c.controlsTitle);
+    setText("btn-check", c.btnCheck);
+    setText("btn-steps", c.btnSteps);
+    setText("btn-apps", c.btnApps);
+    setText("btn-device", c.btnDevice);
+    setText("btn-hap", c.btnHap);
+    setText("btn-dev", c.btnDev);
+    setText("store-title", c.storeTitle);
+    setText("sub-ag-1", c.subAg);
+    setText("sub-ag-2", c.subAg);
+    setText("sub-ag-3", c.subAg);
+    setText("sub-ag-4", c.subAgWeb);
+    setText("checklist-title", c.checklistTitle);
+    setText("reset-btn", c.resetBtn);
+    setText("footer-text", c.footer);
+    renderChecklist();
+  }
+
+  document.getElementById("lang-btn").addEventListener("click", function () {
+    lang = lang === "ar" ? "en" : "ar";
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    applyLang();
+  });
+
+  document.getElementById("theme-btn").addEventListener("click", function () {
+    theme = theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    applyTheme();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    checks = [];
+    saveChecks(checks);
+    renderChecklist();
+  });
+
+  applyTheme();
+  applyLang();
+})();
+</script>
+</body>
+</html>

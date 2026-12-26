@@ -1,0 +1,126 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLinkType(value) {
+      return value in ['WEB_INSTANT', 'HUAWEI_QUICK', 'APP_LINK', 'DIRECT_APK'];
+    }
+
+    function isValidTargetTab(value) {
+      return value in ['CHECK', 'STEPS', 'APPS', 'DEVICE', 'DEVELOPER'];
+    }
+
+    function isValidTargetUrl(url) {
+      return url is string &&
+             url.size() >= 5 &&
+             url.size() <= 500 &&
+             (url.matches('^https://.*') ||
+              url.matches('^http://.*') ||
+              url.matches('^awgxx://.*') ||
+              url.matches('^hap://.*'));
+    }
+
+    function isValidQuickLink(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 60 &&
+             isValidTargetUrl(data.targetUrl) &&
+             isValidLinkType(data.linkType) &&
+             isValidTargetTab(data.targetTab) &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 160)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidScanSnapshot(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.deviceModel is string &&
+             data.deviceModel.size() >= 1 &&
+             data.deviceModel.size() <= 80 &&
+             data.emuiVersion is string &&
+             data.emuiVersion.size() >= 1 &&
+             data.emuiVersion.size() <= 80 &&
+             data.completedPoints is int &&
+             data.completedPoints >= 0 &&
+             data.completedPoints <= 4 &&
+             data.hwVariants is int &&
+             data.hwVariants >= 0 &&
+             data.hwVariants <= 2 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/quickLinks/{linkId} {
+      allow get: if isOwner(userId) && isValidId(linkId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(linkId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'targetUrl', 'linkType', 'targetTab', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'targetUrl', 'linkType', 'targetTab', 'description', 'createdAt', 'updatedAt']) &&
+                       isValidQuickLink(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(linkId) &&
+                       isValidQuickLink(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'targetUrl', 'linkType', 'targetTab', 'description', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(linkId);
+    }
+
+    match /users/{userId}/scanHistory/{scanId} {
+      allow get: if isOwner(userId) && isValidId(scanId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(scanId) &&
+                       incoming().keys().hasAll(['userId', 'deviceModel', 'emuiVersion', 'completedPoints', 'hwVariants', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'deviceModel', 'emuiVersion', 'completedPoints', 'hwVariants', 'createdAt', 'updatedAt']) &&
+                       isValidScanSnapshot(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(scanId) &&
+                       isValidScanSnapshot(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['deviceModel', 'emuiVersion', 'completedPoints', 'hwVariants', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(scanId);
+    }
+  }
+}

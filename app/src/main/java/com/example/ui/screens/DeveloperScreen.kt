@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,11 +10,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Share
@@ -30,17 +30,18 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.model.AppLanguage
 import com.example.model.AssistantRuntimeState
+import com.example.model.CloudUiState
+import com.example.model.QuickAppTargetTab
+import com.example.model.QuickLink
+import com.example.model.QuickLinkType
+import com.example.model.ScanSnapshot
 import com.example.ui.theme.EmeraldAccent
 
 @Composable
@@ -48,8 +49,32 @@ fun DeveloperScreen(
     language: AppLanguage,
     installedVersion: String,
     assistantState: AssistantRuntimeState,
+    userEmail: String?,
+    isSignedIn: Boolean,
+    isSigningIn: Boolean,
+    quickLinksState: CloudUiState<List<QuickLink>>?,
+    scanHistoryState: CloudUiState<List<ScanSnapshot>>?,
+    isSavingCloud: Boolean,
+    deviceModel: String,
+    emuiVersion: String,
+    completedPoints: Int,
+    hwVariants: Int,
+    onCreateOrEditLink: (
+        existingId: String?,
+        title: String,
+        targetUrl: String,
+        linkType: QuickLinkType,
+        targetTab: QuickAppTargetTab,
+        description: String?,
+        onDone: () -> Unit
+    ) -> Unit,
+    onDeleteLink: (String) -> Unit,
+    onSaveSnapshot: (String, String, Int, Int) -> Unit,
+    onDeleteSnapshot: (String) -> Unit,
     onReplayGuide: () -> Unit,
     onShareApk: () -> Unit,
+    onSignIn: () -> Unit,
+    onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isAr = language == AppLanguage.AR
@@ -114,8 +139,99 @@ fun DeveloperScreen(
                             fontWeight = FontWeight.SemiBold
                         )
                     }
+
+                    if (!userEmail.isNullOrBlank()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = if (isAr) "الحساب المتصل" else "Signed in as",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = userEmail,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = onShareApk,
+                            shape = RoundedCornerShape(50),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Icon(Icons.Filled.Share, contentDescription = null)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(if (isAr) "إرسال APK" else "Share APK")
+                        }
+                        if (isSignedIn) {
+                            OutlinedButton(
+                                onClick = onSignOut,
+                                shape = RoundedCornerShape(50),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .testTag("sign_out_button")
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(if (isAr) "خروج" else "Sign Out")
+                            }
+                        } else {
+                            OutlinedButton(
+                                onClick = onSignIn,
+                                enabled = !isSigningIn,
+                                shape = RoundedCornerShape(50),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .testTag("dev_sign_in_button")
+                            ) {
+                                Icon(Icons.Filled.AccountCircle, contentDescription = null)
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(if (isAr) "دخول Google" else "Sign In")
+                            }
+                        }
+                    }
                 }
             }
+        }
+
+        // Downloadable mobile HTML page extension & home-screen shortcut
+        item {
+            ExtensionPageCard(language = language)
+        }
+
+        // Real Scannable Quick App QR Launch Hub + Cloud Synced Cards & Snapshots
+        item {
+            QuickAppQrHubCard(
+                language = language,
+                isSignedIn = isSignedIn,
+                isSigningIn = isSigningIn,
+                quickLinksState = quickLinksState,
+                scanHistoryState = scanHistoryState,
+                isSaving = isSavingCloud,
+                deviceModel = deviceModel,
+                emuiVersion = emuiVersion,
+                completedPoints = completedPoints,
+                hwVariants = hwVariants,
+                onSignInClick = onSignIn,
+                onCreateOrEditLink = onCreateOrEditLink,
+                onDeleteLink = onDeleteLink,
+                onSaveSnapshot = onSaveSnapshot,
+                onDeleteSnapshot = onDeleteSnapshot
+            )
         }
 
         // Privacy & Security card
@@ -147,66 +263,13 @@ fun DeveloperScreen(
                     }
                     Text(
                         text = if (isAr) {
-                            "يعمل التطبيق محلياً بالكامل على جهازك. عند تفعيل مساعد إمكانية الوصول، يقرأ فقط شاشات AppGallery و microG و GBox وإعدادات الأذونات لتسهيل الإعداد. لا يرفع محتوى الشاشة ولا يقرأ صفحات تسجيل الدخول أو كلمات المرور."
+                            "يعمل التطبيق محلياً على جهازك. عند تفعيل مساعد إمكانية الوصول، يقرأ فقط شاشات AppGallery و microG و GBox وإعدادات الأذونات لتسهيل الإعداد. لا يرفع محتوى الشاشة ولا يقرأ صفحات تسجيل الدخول أو كلمات المرور."
                         } else {
                             "Aw.Gxx runs locally on your device. When Accessibility Assistant is enabled, it only inspects AppGallery, microG, GBox, and permission screens. It never uploads screen content or reads login/password fields."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-            }
-        }
-
-        // QR Share Card
-        item {
-            Card(
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = if (isAr) "بطاقة مشاركة Aw.Gxx" else "Aw.Gxx Quick Share",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                        modifier = Modifier.padding(4.dp)
-                    ) {
-                        StyledQrPattern(
-                            seed = "AWGXX-EMUI-V$installedVersion",
-                            modifier = Modifier
-                                .padding(14.dp)
-                                .size(148.dp)
-                        )
-                    }
-                    Text(
-                        text = "v$installedVersion • Huawei EMUI Edition",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Button(
-                        onClick = onShareApk,
-                        shape = RoundedCornerShape(50),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                    ) {
-                        Icon(Icons.Filled.Share, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(if (isAr) "إرسال ملف APK" else "Share APK File")
-                    }
                 }
             }
         }
@@ -271,47 +334,4 @@ fun DeveloperScreen(
             }
         }
     }
-}
-
-@Composable
-private fun StyledQrPattern(seed: String, modifier: Modifier = Modifier) {
-    val grid = remember(seed) {
-        val size = 21
-        Array(size) { r ->
-            BooleanArray(size) { c ->
-                val inTopLeft = r < 7 && c < 7
-                val inTopRight = r < 7 && c >= size - 7
-                val inBottomLeft = r >= size - 7 && c < 7
-                when {
-                    inTopLeft -> isFinderCell(r, c)
-                    inTopRight -> isFinderCell(r, c - (size - 7))
-                    inBottomLeft -> isFinderCell(r - (size - 7), c)
-                    else -> ((r * 31 + c * 17 + seed.hashCode()) and 3) == 0 || (r + c) % 5 == 0
-                }
-            }
-        }
-    }
-
-    Canvas(modifier = modifier) {
-        val n = grid.size
-        val cellSize = size.width / n
-        val moduleColor = Color(0xFF0A3D3A)
-        for (r in 0 until n) {
-            for (c in 0 until n) {
-                if (grid[r][c]) {
-                    drawRect(
-                        color = moduleColor,
-                        topLeft = Offset(c * cellSize, r * cellSize),
-                        size = Size(cellSize * 0.92f, cellSize * 0.92f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-private fun isFinderCell(r: Int, c: Int): Boolean {
-    if (r == 0 || r == 6 || c == 0 || c == 6) return true
-    if (r in 2..4 && c in 2..4) return true
-    return false
 }

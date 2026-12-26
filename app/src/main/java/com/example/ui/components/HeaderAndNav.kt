@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.outlined.Apps
@@ -71,6 +72,7 @@ fun MasGuideTopHeader(
     strings: UiStrings,
     themeMode: ThemeMode,
     onWhatsNewClick: () -> Unit,
+    onQuickQrClick: () -> Unit,
     onGuideClick: () -> Unit,
     onThemeClick: () -> Unit,
     onLanguageClick: () -> Unit,
@@ -145,9 +147,15 @@ fun MasGuideTopHeader(
             }
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                HeaderActionTile(
+                    icon = Icons.Filled.QrCode2,
+                    label = "QR",
+                    onClick = onQuickQrClick,
+                    testTag = "header_quick_qr_button"
+                )
                 HeaderActionTile(
                     icon = Icons.Filled.MenuBook,
                     label = strings.guideLabel,

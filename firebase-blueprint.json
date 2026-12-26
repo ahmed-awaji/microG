@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "QuickLink": {
+      "title": "QuickLink",
+      "description": "A cloud-synced Quick App QR launch card for opening Aw.Gxx via web, deep link, Huawei Quick App URI, or direct APK link without searching a store.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the QR launch card (1 to 60 characters)."
+        },
+        "targetUrl": {
+          "type": "string",
+          "description": "Launch URI encoded inside the QR code (1 to 500 characters)."
+        },
+        "linkType": {
+          "type": "string",
+          "enum": ["WEB_INSTANT", "HUAWEI_QUICK", "APP_LINK", "DIRECT_APK"],
+          "description": "Type of store-less Quick App launch target."
+        },
+        "targetTab": {
+          "type": "string",
+          "enum": ["CHECK", "STEPS", "APPS", "DEVICE", "DEVELOPER"],
+          "description": "Destination tab when opened via deep link."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional helper note (0 to 160 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "targetUrl", "linkType", "targetTab", "createdAt", "updatedAt"]
+    },
+    "ScanSnapshot": {
+      "title": "ScanSnapshot",
+      "description": "A saved EMUI readiness check snapshot synced to the user account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "deviceModel": {
+          "type": "string",
+          "description": "Device manufacturer and model (1 to 80 characters)."
+        },
+        "emuiVersion": {
+          "type": "string",
+          "description": "Detected EMUI or Android version label (1 to 80 characters)."
+        },
+        "completedPoints": {
+          "type": "integer",
+          "description": "Completed readiness points out of 4."
+        },
+        "hwVariants": {
+          "type": "integer",
+          "description": "Detected Huawei -hw microG variants out of 2."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "deviceModel", "emuiVersion", "completedPoints", "hwVariants", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/quickLinks/{linkId}": {
+      "schema": { "$ref": "QuickLink" },
+      "description": "User-scoped Quick App QR launch links and configurations."
+    },
+    "/users/{userId}/scanHistory/{scanId}": {
+      "schema": { "$ref": "ScanSnapshot" },
+      "description": "User-scoped EMUI device readiness check snapshots."
+    }
+  }
+}
